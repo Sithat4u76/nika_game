@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>NEON DRIFT 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-card score-card">
+          <div class="label">SCORE</div>
+          <div id="score-value" class="value">0</div>
+          <div class="sub-row">
+            <span class="sub-label">BEST</span>
+            <span id="best-value" class="sub-value">0</span>
+          </div>
+          <div class="sub-row">
+            <span class="sub-label">DIST</span>
+            <span id="dist-value" class="sub-value cyan-text">0m</span>
+            <span id="boss-dist-hint" class="boss-hint">BOSS 800m</span>
+          </div>
+          <div class="sub-row">
+            <span class="sub-label">💎</span>
+            <span id="hud-crystals-value" class="sub-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="boss-hud" class="boss-hud hidden">
+            <div class="boss-hud-header">
+              <span id="boss-name">THE BOSS</span>
+              <span id="boss-hp-text">100%</span>
+            </div>
+            <div class="boss-bar-track">
+              <div id="boss-bar-fill"></div>
+            </div>
+            <div class="boss-tip">ALIGN TO AUTO-FIRE • JUMP SHOCKWAVES</div>
+          </div>
+
+          <div id="combo-badge" class="combo-badge hidden">
+            <span id="combo-text">x2 COMBO</span>
+            <div class="combo-bar-track">
+              <div id="combo-bar-fill"></div>
+            </div>
+          </div>
+          <div id="shield-badge" class="shield-badge hidden">
+            <span class="shield-dot"></span> SHIELD ACTIVE
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-card speed-card">
+            <div class="label">SPEED</div>
+            <div id="speed-value" class="value small">1.0x</div>
+          </div>
+          <div class="hud-actions">
+            <button id="mute-btn" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+            <button id="pause-btn" class="icon-btn" title="Pause (P)" aria-label="Pause">⏸</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="boss-warning" class="boss-warning hidden">
+        <div class="boss-warning-tag">⚠ WARNING ⚠</div>
+        <div class="boss-warning-title">BOSS FIGHT AT 800m</div>
+        <div class="boss-warning-sub">PLASMA CANNONS ONLINE — DODGE &amp; RETURN FIRE!</div>
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay">
+      <div class="panel">
+        <div class="badge">3D ARCADE RUNNER + BOSS FIGHT</div>
+        <h1 class="title">NEON <span>DRIFT</span></h1>
+        <p class="subtitle">Weave through neon monoliths, chain energy crystals, and survive to <strong>800m</strong> to battle the Boss!</p>
+
+        <div class="pills-row">
+          <div class="best-pill" id="start-best-pill">
+            HIGH SCORE: <strong id="start-best-value">0</strong>
+          </div>
+          <div class="best-pill crystal-pill">
+            💎 <strong id="start-wallet-value">0</strong>
+          </div>
+        </div>
+
+        <div class="btn-stack main-actions">
+          <button id="start-btn" class="primary-btn">LAUNCH RUN</button>
+          <button id="open-shop-btn" class="shop-btn">🛒 CHARACTER SHOP</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <div class="keys-row"><kbd>A</kbd><kbd>D</kbd> <span>or</span> <kbd>←</kbd><kbd>→</kbd></div>
+            <small>Steer</small>
+          </div>
+          <div class="control-item">
+            <div class="keys-row"><kbd>SPACE</kbd> <span>or</span> <kbd>↑</kbd></div>
+            <small>Jump</small>
+          </div>
+          <div class="control-item">
+            <div class="keys-row"><kbd>S</kbd> <span>or</span> <kbd>↓</kbd></div>
+            <small>Fast Drop</small>
+          </div>
+          <div class="control-item">
+            <div class="keys-row"><kbd>P</kbd> <span>/</span> <kbd>M</kbd></div>
+            <small>Pause / Mute</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="pause-screen" class="overlay hidden">
+      <div class="panel compact">
+        <h2 class="overlay-title">PAUSED</h2>
+        <div class="btn-stack">
+          <button id="resume-btn" class="primary-btn">RESUME</button>
+          <button id="pause-restart-btn" class="secondary-btn">RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay hidden">
+      <div class="panel">
+        <div id="new-best-tag" class="badge gold hidden">NEW HIGH SCORE!</div>
+        <h2 class="overlay-title danger">RUN TERMINATED</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="label">FINAL SCORE</div>
+            <div id="final-score" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">BEST SCORE</div>
+            <div id="final-best" class="stat-val accent">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">CRYSTALS</div>
+            <div id="final-crystals" class="stat-val gold-text">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">DISTANCE</div>
+            <div id="final-distance" class="stat-val">0m</div>
+          </div>
+        </div>
+
+        <div class="btn-stack main-actions">
+          <button id="restart-btn" class="primary-btn">PLAY AGAIN</button>
+          <button id="gameover-shop-btn" class="shop-btn">🛒 CHARACTER SHOP (💎 <span id="gameover-wallet-value">0</span>)</button>
+        </div>
+        <p class="hint">Press <kbd>SPACE</kbd> or <kbd>ENTER</kbd> to launch immediately</p>
+      </div>
+    </div>
+
+    <!-- Character Shop Screen -->
+    <div id="shop-screen" class="overlay shop-overlay hidden">
+      <div class="shop-panel">
+        <div class="shop-header">
+          <div>
+            <div class="badge">HANGAR &amp; UPGRADES</div>
+            <h2 class="shop-title">CHARACTER <span>SHOP</span></h2>
+          </div>
+          <div class="shop-header-right">
+            <div class="wallet-badge">
+              <span>💎</span>
+              <strong id="shop-wallet-value">0</strong>
+            </div>
+            <button id="close-shop-btn" class="secondary-btn close-shop-btn">← BACK</button>
+          </div>
+        </div>
+
+        <div id="shop-preview-bar" class="shop-preview-bar">
+          <span id="shop-preview-name">VANGUARD</span>
+          <span id="shop-preview-perk" class="perk-chip">Balanced handling &amp; twin cannons</span>
+        </div>
+
+        <div id="shop-grid" class="shop-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

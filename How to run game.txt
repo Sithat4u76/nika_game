@@ -1,0 +1,2 @@
+Run this "python -m http.server 8080"
+Right click on index.html file and click Open With Live Serve
